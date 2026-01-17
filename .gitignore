@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+
+# Logs
+logs/
+*.log
+
+# Build artifacts
+/tmp/ios-builds/
+
+# Signing credentials (sensitive)
+signing/*.p12
+signing/*.mobileprovision
+fastlane/*.p8
+fastlane/AuthKey*.p8
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

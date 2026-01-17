@@ -1,0 +1,22 @@
+{
+  "server": {
+    "port": 3001,
+    "host": "0.0.0.0"
+  },
+  "builds": {
+    "workDir": "/tmp/ios-builds",
+    "maxConcurrent": 1,
+    "timeout": 1800000
+  },
+  "signing": {
+    "teamId": "${APPLE_TEAM_ID}",
+    "signingIdentity": "Apple Distribution",
+    "provisioningProfile": "${PROVISIONING_PROFILE_NAME}"
+  },
+  "github": {
+    "token": "${GITHUB_TOKEN}"
+  },
+  "auth": {
+    "token": "${IOS_BUILD_SERVER_TOKEN}"
+  }
+}

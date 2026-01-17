@@ -1,0 +1,153 @@
+# ============================================================================
+# Fastfile - iOS Build Server Fastlane Configuration
+# ============================================================================
+#
+# This Fastfile is used by the Mac build server for uploading builds to
+# App Store Connect (TestFlight) after xcodebuild archive/export.
+#
+# ============================================================================
+
+default_platform(:ios)
+
+platform :ios do
+
+  # --------------------------------------------------------------------------
+  # Upload to TestFlight
+  # --------------------------------------------------------------------------
+  desc "Upload IPA to TestFlight"
+  lane :upload_testflight do |options|
+    ipa_path = options[:ipa_path]
+
+    unless ipa_path
+      UI.user_error!("Missing ipa_path parameter")
+    end
+
+    unless File.exist?(ipa_path)
+      UI.user_error!("IPA file not found: #{ipa_path}")
+    end
+
+    UI.message("Uploading #{ipa_path} to TestFlight...")
+
+    pilot(
+      ipa: ipa_path,
+      skip_waiting_for_build_processing: true,
+      skip_submission: true,
+      distribute_external: false
+    )
+
+    UI.success("Upload complete!")
+  end
+
+  # --------------------------------------------------------------------------
+  # Upload to App Store
+  # --------------------------------------------------------------------------
+  desc "Upload IPA to App Store Connect (for review)"
+  lane :upload_appstore do |options|
+    ipa_path = options[:ipa_path]
+
+    unless ipa_path
+      UI.user_error!("Missing ipa_path parameter")
+    end
+
+    unless File.exist?(ipa_path)
+      UI.user_error!("IPA file not found: #{ipa_path}")
+    end
+
+    UI.message("Uploading #{ipa_path} to App Store Connect...")
+
+    deliver(
+      ipa: ipa_path,
+      skip_screenshots: true,
+      skip_metadata: true,
+      force: true,
+      submit_for_review: false,
+      automatic_release: false
+    )
+
+    UI.success("Upload complete!")
+  end
+
+  # --------------------------------------------------------------------------
+  # Build and Upload (Full Flow)
+  # --------------------------------------------------------------------------
+  desc "Build and upload to TestFlight"
+  lane :build_and_upload do |options|
+    workspace = options[:workspace]
+    scheme = options[:scheme]
+
+    unless workspace && scheme
+      UI.user_error!("Missing workspace or scheme parameter")
+    end
+
+    # Build
+    gym(
+      workspace: workspace,
+      scheme: scheme,
+      export_method: "app-store",
+      clean: true,
+      output_directory: "./build",
+      output_name: "#{scheme}.ipa"
+    )
+
+    # Upload
+    pilot(
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  # --------------------------------------------------------------------------
+  # Download Provisioning Profiles
+  # --------------------------------------------------------------------------
+  desc "Download provisioning profiles from App Store Connect"
+  lane :download_profiles do |options|
+    app_identifier = options[:app_identifier]
+
+    unless app_identifier
+      UI.user_error!("Missing app_identifier parameter")
+    end
+
+    get_provisioning_profile(
+      app_identifier: app_identifier,
+      filename: "#{app_identifier}.mobileprovision",
+      output_path: "./profiles"
+    )
+
+    UI.success("Profile downloaded to ./profiles/")
+  end
+
+  # --------------------------------------------------------------------------
+  # Create App Store Connect App
+  # --------------------------------------------------------------------------
+  desc "Create a new app in App Store Connect"
+  lane :create_app do |options|
+    app_identifier = options[:app_identifier]
+    app_name = options[:app_name]
+    sku = options[:sku] || app_identifier.gsub('.', '_')
+
+    unless app_identifier && app_name
+      UI.user_error!("Missing app_identifier or app_name parameter")
+    end
+
+    produce(
+      app_identifier: app_identifier,
+      app_name: app_name,
+      sku: sku,
+      language: "en-US",
+      enable_services: {
+        push_notification: "on",
+        in_app_purchase: "on"
+      }
+    )
+
+    UI.success("App created in App Store Connect!")
+  end
+
+end
+
+# ============================================================================
+# Error Handling
+# ============================================================================
+
+error do |lane, exception, options|
+  UI.error("Error in lane #{lane}: #{exception.message}")
+end

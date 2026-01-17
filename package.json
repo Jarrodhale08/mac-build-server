@@ -1,0 +1,26 @@
+{
+  "name": "mac-build-server",
+  "version": "1.0.0",
+  "description": "Local Mac iOS build server for AppForge apps",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "uuid": "^9.0.0",
+    "simple-git": "^3.22.0",
+    "fs-extra": "^11.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "adm-zip": "^0.5.10"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "AppForge",
+  "license": "MIT"
+}

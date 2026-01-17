@@ -1,0 +1,31 @@
+# ============================================================================
+# Appfile - App Store Connect Credentials
+# ============================================================================
+#
+# This file contains App Store Connect credentials for Fastlane.
+# Values are loaded from environment variables for security.
+#
+# ============================================================================
+
+# App Store Connect API Key Authentication (Recommended)
+# Create an API key at: https://appstoreconnect.apple.com/access/integrations/api
+app_store_connect_api_key(
+  key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
+  issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+  key_filepath: ENV["APP_STORE_CONNECT_KEY_PATH"],
+  in_house: false
+)
+
+# Team selection
+team_id ENV["APPLE_TEAM_ID"]
+itc_team_id ENV["ITC_TEAM_ID"] || ENV["APPLE_TEAM_ID"]
+
+# Default app identifier (can be overridden per lane)
+# app_identifier ENV["APP_IDENTIFIER"]
+
+# ============================================================================
+# For 2FA Authentication (Legacy - use API Key instead)
+# ============================================================================
+# apple_id ENV["APPLE_ID"]
+# Uncomment the following line to use application-specific password
+# ENV["FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD"] = ENV["APP_SPECIFIC_PASSWORD"]
